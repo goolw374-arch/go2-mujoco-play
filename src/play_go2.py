@@ -19,6 +19,7 @@
 import argparse
 import ctypes
 import os
+import tempfile
 import threading
 import time
 
@@ -28,6 +29,11 @@ import mujoco.viewer
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# 状态文件：默认写到系统临时目录，可用 GO2_STATUS_FILE 覆盖（自动化测试会读它）
+STATUS_FILE = os.environ.get(
+    "GO2_STATUS_FILE", os.path.join(tempfile.gettempdir(), "go2_status.txt")
+)
 
 KP, KD = 100.0, 3.0          # 关节 PD
 VIS_GEOM = (1, 1, 1, 0, 0, 0)  # 只显示 group 0-2 的 visual；group 3 是碰撞体
@@ -364,7 +370,7 @@ def main() -> None:
             now = time.perf_counter()
             if now - last_log > 0.25:
                 last_log = now
-                with open(r"C:\普通对话\go2_play\_status.txt", "w", encoding="utf-8") as fh:
+                with open(STATUS_FILE, "w", encoding="utf-8") as fh:
                     fh.write(f"t={now:.1f} fps={fps:.1f} x={data.qpos[0]:+.3f} y={data.qpos[1]:+.3f} "
                              f"z={data.qpos[2]:.3f} vx={vx:+.2f} wz={wz:+.2f} "
                              f"gait={gait} walking={int(walking)} stance={stance:+.2f} "

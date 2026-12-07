@@ -1,0 +1,22 @@
+Unitree Go2 模型（go2.xml 及 assets/ 下的 .obj 网格、纹理）
+
+来源：MuJoCo Menagerie
+  https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2
+  上游目录：unitree_go2/
+
+许可证：BSD-3-Clause
+  Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")
+  上游 LICENSE 原文见：
+  https://github.com/google-deepmind/mujoco_menagerie/blob/main/unitree_go2/LICENSE
+
+本仓库对模型文件的改动：
+  1. 原样复制 go2.xml 与 assets/（网格与纹理未修改）；
+  2. 新增 scene_flat.xml / scene_rough.xml / scene_stairs.xml / scene_slope.xml，
+     只是在 go2.xml 之上叠加了地面、光照与台阶/坡道地形，未改动机器人本体的
+     任何质量、惯量、关节限位与执行器参数；
+  3. scene_*.xml 由 src/make_scenes.py 生成，可复现。
+
+BSD-3-Clause 要求的保留版权声明与免责声明随本文件提供；再分发时请保留
+上游 LICENSE 与本 NOTICE。
+
+其余代码（src/ 下全部脚本）为本仓库作者所写，以 MIT 许可证发布，见 LICENSE。

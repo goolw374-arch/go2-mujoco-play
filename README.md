@@ -2,6 +2,10 @@
 
 不依赖任何训练权重，用 **PD 控制 + 重力前馈 + 正弦步态** 让宇树 Go2 在 MuJoCo 里站起来、走起来、能转身、能退后，并且能在平地 / 崎岖 / 台阶 / 斜坡上跑。
 
+![trot 行进](docs/demo.gif)
+
+*平地上 trot：6 s 前进 3.04 m，机身高度稳定在 0.26 m（`src/render_demo.py` 离屏渲染，不是录屏）。*
+
 ![站立](docs/mujoco-stand.png)
 
 ## 30 秒看懂
@@ -35,10 +39,14 @@
 | 原地转向 | ✅ | 3 s 约 34°（闭环 yaw 反馈） |
 | trot / walk | ✅ | trot 最快 0.79 m/s |
 | bound / pronk | ⚠️ 能用但观感差 | pronk 能腾空 15 cm，bound 前后腿不够同步 |
-| 地形 | ✅ 四种 | 平地上 3.1 m/4s；台阶能爬（1.3 m，抬升 34 cm）；斜坡前倾 |
+| 地形 | ✅ 四种 | 平地 3.1 m/4 s；台阶默认参数会被第一级挡住，**频率提到 3.2 Hz 后可爬完 8 级**（10 s 前进 2.31 m）；斜坡前倾 |
 | 键盘控制 | ✅ | W/S/A/D + 空格锁 + 1-4 切步态 + Q/E 蹲站 |
 
-![台阶](docs/mujoco-stairs.png)
+![上台阶段](docs/figures/stairs-walk.png)
+
+*台阶：8 级、5 cm 高 / 32 cm 深。trot(2.5 Hz) 会被第一级挡住，提到 3.2 Hz 才爬得上去 —— 这组参数是扫出来的，不是调出来的。*
+
+另有 [docs/stairs.gif](docs/stairs.gif)（10 s 爬完 8 级全过程，3.4 MB）。
 
 ## 项目结构
 
@@ -59,9 +67,20 @@ go2-mujoco-play/
 │   ├── trot_search.py      # 54 组步态参数穷举，找最优
 │   ├── gait_eval.py        # 无头评测：位移 / 最低高度 / 倾角
 │   ├── check_scenes.py     # 冒烟测试：四个场景能否加载
+│   ├── render_demo.py      # 离屏渲染 demo.gif / 台阶静帧（不需要窗口）
 │   └── make_scenes.py      # 生成四个场景 xml
-├── assets/                 # 17 个网格文件（28 MB）
+├── assets/                 # 17 个网格文件（28 MB，来自 MuJoCo Menagerie）
+├── NOTICE                  # Go2 模型的 BSD-3 许可与来源说明
 └── docs/
+    ├── design.md           # 设计说明：参数表、控制律、三条踩坑规则、局限
+    ├── demo.gif            # 平地 trot 演示（2.6 MB）
+    ├── stairs.gif          # 台阶演示（3.4 MB）
+    ├── mujoco-stand.png
+    ├── mujoco-stairs.png
+    ├── 控制回路.png
+    └── figures/
+        ├── trot-walk.png   # demo.gif 的静帧
+        └── stairs-walk.png # 台阶攀爬静帧
 ```
 
 ## 运行
@@ -93,10 +112,12 @@ Windows 上双击 `play.cmd` 即可（它就是 `python -X utf8 src/play_go2.py 
 2. **步态 = 正弦轨迹**：每条腿相位 `phase + ph_off[leg]`，髋关节摆 `at*sin()`、膝关节抬 `ac*sin()`，对角腿相差 π 就是 trot。
 3. **方向靠符号**：后退不是"倒放相位"（对称步态倒放等于没变），是**把髋关节摆角取反**——`target[hip] *= dirn`。
 
+完整参数表、每一条规则的实测数据和踩过的坑，见 **[docs/design.md](docs/design.md)**。
+
 ## 已知问题
 
 1. **bound/pronk 观感差**：bound 前后腿不同步，pronk 在后退时会翻（已加守卫 `if gait == "pronk": dirn = 1.0`，但只是兜底）
-2. **没有感知**：用的是固定参数步态，不会看高程图，上台阶靠运气
+2. **没有感知**：用的是固定参数步态，不会看高程图；台阶是靠"高频率硬吃 5 cm"上去的，换成 10 cm 就上不去
 3. **纯 CPU 物理**：183 Hz 物理 / 显示限到 60 Hz，机器人走快了相机跟不上
 4. **没有 RL**：这是经典控制，不是学习出来的策略
 
