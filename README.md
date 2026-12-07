@@ -142,3 +142,9 @@ Windows 上双击 `play.cmd` 即可（它就是 `python -X utf8 src/play_go2.py 
 - 模型：https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2
 - 论文：Kordos et al., *LoComposition*, CoRL 2026（本仓库的步态思路来自其"能量最小化 → 步态自然涌现"的启发）
 
+
+## 授权
+
+见 [LICENSE](LICENSE)：**MIT + Commons Clause**——可以自由学习、修改、转载，但**不得售卖或以商用形式收费**（代做、打包卖、收费培训都算）。
+
+`assets/`、`go2.xml`、`scene_*.xml` 里的 Go2 模型来自 MuJoCo Menagerie，按其 **BSD-3**（宇树科技版权）授权，见 [NOTICE](NOTICE)；这部分不受 Commons Clause 约束。
